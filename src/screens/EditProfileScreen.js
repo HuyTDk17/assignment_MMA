@@ -1,4 +1,6 @@
 // src/screens/EditProfileScreen.js
+// Stack screen pushed on top of Bottom Tabs (modal slide-up).
+// Back via goBack() returns to the tab that triggered it.
 
 import React from 'react';
 import {
@@ -30,7 +32,7 @@ const EditProfileScreen = ({ navigation }) => {
     Alert.alert(
       '✅ Saved!',
       'Your profile has been updated successfully.',
-      [{ text: 'Back to Profile', onPress: () => navigation.navigate('Profile') }]
+      [{ text: 'Done', onPress: () => navigation.goBack() }]
     );
   };
 
@@ -117,29 +119,42 @@ const EditProfileScreen = ({ navigation }) => {
               showsVerticalScrollIndicator={false}
               keyboardShouldPersistTaps="handled"
             >
-              {/* Header */}
+              {/* Header with back (close) button */}
               <View style={s.header}>
-                <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-                  <Text style={s.backIcon}>←</Text>
+                <TouchableOpacity
+                  onPress={() => {
+                    if (dirty) {
+                      Alert.alert('Discard Changes?', 'Your unsaved changes will be lost.', [
+                        { text: 'Keep editing', style: 'cancel' },
+                        {
+                          text: 'Discard',
+                          style: 'destructive',
+                          onPress: () => {
+                            resetForm();
+                            navigation.goBack();
+                          },
+                        },
+                      ]);
+                    } else {
+                      navigation.goBack();
+                    }
+                  }}
+                  style={s.closeBtn}
+                >
+                  <Text style={s.closeIcon}>✕</Text>
                 </TouchableOpacity>
                 <Text style={s.headerTitle}>Edit Profile</Text>
                 <TouchableOpacity
-                  onPress={() => {
-                    Alert.alert('Discard Changes?', 'Your unsaved changes will be lost.', [
-                      { text: 'Keep editing', style: 'cancel' },
-                      {
-                        text: 'Discard',
-                        style: 'destructive',
-                        onPress: () => {
-                          resetForm();
-                          navigation.goBack();
-                        },
-                      },
-                    ]);
-                  }}
-                  style={s.discardBtn}
+                  onPress={handleSubmit}
+                  disabled={!dirty || !isValid || isSubmitting}
+                  style={[
+                    s.saveHeaderBtn,
+                    (!dirty || !isValid || isSubmitting) && s.saveHeaderBtnDisabled,
+                  ]}
                 >
-                  <Text style={s.discardText}>Discard</Text>
+                  <Text style={s.saveHeaderText}>
+                    {isSubmitting ? '...' : 'Save'}
+                  </Text>
                 </TouchableOpacity>
               </View>
 
@@ -229,17 +244,18 @@ const styles = (theme) =>
       paddingVertical: theme.spacing.md,
       marginBottom: theme.spacing.sm,
     },
-    backBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: theme.radius.md,
+    closeBtn: {
+      width: 36,
+      height: 36,
+      borderRadius: theme.radius.full,
       backgroundColor: theme.colors.surface,
       alignItems: 'center',
       justifyContent: 'center',
     },
-    backIcon: {
-      fontSize: 20,
-      color: theme.colors.text,
+    closeIcon: {
+      fontSize: 14,
+      color: theme.colors.textSecondary,
+      fontWeight: theme.fontWeight.bold,
     },
     headerTitle: {
       flex: 1,
@@ -248,13 +264,19 @@ const styles = (theme) =>
       fontWeight: theme.fontWeight.bold,
       color: theme.colors.text,
     },
-    discardBtn: {
-      paddingHorizontal: theme.spacing.sm,
+    saveHeaderBtn: {
+      backgroundColor: theme.colors.primary,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: 7,
+      borderRadius: theme.radius.full,
     },
-    discardText: {
+    saveHeaderBtnDisabled: {
+      opacity: 0.4,
+    },
+    saveHeaderText: {
+      color: '#FFFFFF',
+      fontWeight: theme.fontWeight.bold,
       fontSize: theme.fontSize.sm,
-      color: theme.colors.error,
-      fontWeight: theme.fontWeight.medium,
     },
     avatarSection: {
       alignItems: 'center',

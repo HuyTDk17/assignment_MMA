@@ -1,4 +1,5 @@
 // src/screens/SettingsScreen.js
+// Tab screen – no back button. "Edit Profile" pushes EditProfile via root Stack.
 
 import React from 'react';
 import {
@@ -9,7 +10,6 @@ import {
   TouchableOpacity,
   StatusBar,
   Alert,
-  Switch,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
@@ -26,10 +26,10 @@ const SettingRow = ({ icon, label, sublabel, right, onPress, theme, destructive 
       </View>
       <View style={s.textBox}>
         <Text style={[s.label, destructive && s.destructiveLabel]}>{label}</Text>
-        {sublabel && <Text style={s.sublabel}>{sublabel}</Text>}
+        {sublabel ? <Text style={s.sublabel}>{sublabel}</Text> : null}
       </View>
-      {right && <View style={s.right}>{right}</View>}
-      {onPress && !right && <Text style={s.chevron}>›</Text>}
+      {right ? <View style={s.right}>{right}</View> : null}
+      {onPress && !right ? <Text style={s.chevron}>›</Text> : null}
     </Wrapper>
   );
 };
@@ -105,27 +105,28 @@ const SettingsScreen = ({ navigation }) => {
         contentContainerStyle={s.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+        {/* Header – tab screen, no back button */}
         <View style={s.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-            <Text style={s.backIcon}>←</Text>
-          </TouchableOpacity>
           <Text style={s.headerTitle}>Settings</Text>
-          <View style={{ width: 40 }} />
         </View>
 
-        {/* Profile summary */}
-        <View style={s.profileSummary}>
+        {/* Profile summary card */}
+        <TouchableOpacity
+          style={s.profileSummary}
+          onPress={() => navigation.navigate('EditProfile')}
+          activeOpacity={0.8}
+        >
           <View style={s.miniAvatar}>
             <Text style={s.miniAvatarText}>
-              {profile.name.split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()}
+              {profile.name.split(' ').map((n) => n[0]).slice(0, 2).join('').toUpperCase()}
             </Text>
           </View>
-          <View>
+          <View style={{ flex: 1 }}>
             <Text style={s.summaryName}>{profile.name}</Text>
             <Text style={s.summaryEmail}>{profile.email}</Text>
           </View>
-        </View>
+          <Text style={s.summaryChevron}>›</Text>
+        </TouchableOpacity>
 
         {/* Appearance */}
         <View style={s.group}>
@@ -146,7 +147,7 @@ const SettingsScreen = ({ navigation }) => {
           <Text style={s.groupLabel}>ACCOUNT</Text>
           <View style={s.card}>
             <SettingRow
-              icon="👤"
+              icon="✏️"
               label="Edit Profile"
               sublabel="Update your name, bio, and more"
               onPress={() => navigation.navigate('EditProfile')}
@@ -178,7 +179,7 @@ const SettingsScreen = ({ navigation }) => {
             <View style={s.sep} />
             <SettingRow icon="⚛️" label="Built with" sublabel="React Native + Expo" theme={theme} />
             <View style={s.sep} />
-            <SettingRow icon="📚" label="Navigation" sublabel="@react-navigation/stack" theme={theme} />
+            <SettingRow icon="🧭" label="Navigation" sublabel="Bottom Tabs + Stack Navigator" theme={theme} />
             <View style={s.sep} />
             <SettingRow icon="✅" label="Validation" sublabel="Formik + Yup" theme={theme} />
           </View>
@@ -201,8 +202,8 @@ const SettingsScreen = ({ navigation }) => {
 
         {/* Footer */}
         <View style={s.footer}>
-          <Text style={s.footerText}>ProfileApp • Built for Assignment 1</Text>
-          <Text style={s.footerSub}>React Native · Context API · Formik · Yup</Text>
+          <Text style={s.footerText}>ProfileApp • Assignment 1</Text>
+          <Text style={s.footerSub}>Bottom Tab + Stack · Context API · Formik · Yup</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -218,27 +219,11 @@ const styles = (theme) =>
       paddingBottom: theme.spacing.xxl,
     },
     header: {
-      flexDirection: 'row',
-      alignItems: 'center',
       paddingVertical: theme.spacing.md,
       marginBottom: theme.spacing.md,
     },
-    backBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.surface,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    backIcon: {
-      fontSize: 20,
-      color: theme.colors.text,
-    },
     headerTitle: {
-      flex: 1,
-      textAlign: 'center',
-      fontSize: theme.fontSize.lg,
+      fontSize: theme.fontSize.xxl,
       fontWeight: theme.fontWeight.bold,
       color: theme.colors.text,
     },
@@ -279,9 +264,11 @@ const styles = (theme) =>
       color: theme.colors.textSecondary,
       marginTop: 2,
     },
-    group: {
-      marginBottom: theme.spacing.xl,
+    summaryChevron: {
+      fontSize: theme.fontSize.xl,
+      color: theme.colors.textMuted,
     },
+    group: { marginBottom: theme.spacing.xl },
     groupLabel: {
       fontSize: theme.fontSize.xs,
       fontWeight: theme.fontWeight.bold,
@@ -304,10 +291,7 @@ const styles = (theme) =>
       backgroundColor: theme.colors.border,
       marginLeft: 68,
     },
-    footer: {
-      alignItems: 'center',
-      paddingTop: theme.spacing.md,
-    },
+    footer: { alignItems: 'center', paddingTop: theme.spacing.md },
     footerText: {
       fontSize: theme.fontSize.sm,
       color: theme.colors.textMuted,

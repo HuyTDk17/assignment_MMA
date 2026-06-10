@@ -1,4 +1,5 @@
 // src/screens/ProfileScreen.js
+// Tab screen – no back button. "Edit" pushes EditProfile via root Stack.
 
 import React from 'react';
 import {
@@ -36,17 +37,14 @@ const ProfileScreen = ({ navigation }) => {
         contentContainerStyle={s.content}
         showsVerticalScrollIndicator={false}
       >
-        {/* Header */}
+        {/* Header – no back button (tab screen) */}
         <View style={s.header}>
-          <TouchableOpacity onPress={() => navigation.goBack()} style={s.backBtn}>
-            <Text style={s.backIcon}>←</Text>
-          </TouchableOpacity>
-          <Text style={s.headerTitle}>Profile</Text>
+          <Text style={s.headerTitle}>My Profile</Text>
           <TouchableOpacity
-            style={s.settingsBtn}
-            onPress={() => navigation.navigate('Settings')}
+            style={s.editHeaderBtn}
+            onPress={() => navigation.navigate('EditProfile')}
           >
-            <Text style={s.settingsIcon}>⚙️</Text>
+            <Text style={s.editHeaderText}>✏️ Edit</Text>
           </TouchableOpacity>
         </View>
 
@@ -80,7 +78,7 @@ const ProfileScreen = ({ navigation }) => {
           </View>
         </View>
 
-        {/* Edit button */}
+        {/* Bottom Edit button */}
         <TouchableOpacity
           style={s.editBtn}
           onPress={() => navigation.navigate('EditProfile')}
@@ -104,42 +102,27 @@ const styles = (theme) =>
     header: {
       flexDirection: 'row',
       alignItems: 'center',
+      justifyContent: 'space-between',
       paddingVertical: theme.spacing.md,
       marginBottom: theme.spacing.md,
     },
-    backBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.surface,
-      alignItems: 'center',
-      justifyContent: 'center',
-    },
-    backIcon: {
-      fontSize: 20,
-      color: theme.colors.text,
-    },
     headerTitle: {
-      flex: 1,
-      textAlign: 'center',
-      fontSize: theme.fontSize.lg,
+      fontSize: theme.fontSize.xxl,
       fontWeight: theme.fontWeight.bold,
       color: theme.colors.text,
     },
-    settingsBtn: {
-      width: 40,
-      height: 40,
-      borderRadius: theme.radius.md,
-      backgroundColor: theme.colors.surface,
-      alignItems: 'center',
-      justifyContent: 'center',
+    editHeaderBtn: {
+      backgroundColor: theme.colors.primaryLight,
+      paddingHorizontal: theme.spacing.md,
+      paddingVertical: theme.spacing.sm,
+      borderRadius: theme.radius.full,
     },
-    settingsIcon: {
-      fontSize: 18,
+    editHeaderText: {
+      fontSize: theme.fontSize.sm,
+      fontWeight: theme.fontWeight.semibold,
+      color: theme.colors.primary,
     },
-    section: {
-      marginTop: theme.spacing.xl,
-    },
+    section: { marginTop: theme.spacing.xl },
     sectionLabel: {
       fontSize: theme.fontSize.xs,
       fontWeight: theme.fontWeight.bold,
@@ -163,14 +146,8 @@ const styles = (theme) =>
       padding: theme.spacing.md,
       gap: theme.spacing.md,
     },
-    infoIcon: {
-      fontSize: 20,
-      width: 28,
-      textAlign: 'center',
-    },
-    infoContent: {
-      flex: 1,
-    },
+    infoIcon: { fontSize: 20, width: 28, textAlign: 'center' },
+    infoContent: { flex: 1 },
     infoLabel: {
       fontSize: theme.fontSize.xs,
       color: theme.colors.textMuted,

@@ -1,4 +1,5 @@
 // src/screens/HomeScreen.js
+// Tab screen – no back button needed. Navigate to EditProfile via root Stack.
 
 import React from 'react';
 import {
@@ -8,7 +9,6 @@ import {
   TouchableOpacity,
   ScrollView,
   StatusBar,
-  Platform,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTheme } from '../context/ThemeContext';
@@ -22,9 +22,27 @@ const HomeScreen = ({ navigation }) => {
   const s = styles(theme);
 
   const quickActions = [
-    { icon: '👤', label: 'View Profile', screen: 'Profile', color: theme.colors.primary },
-    { icon: '✏️', label: 'Edit Profile', screen: 'EditProfile', color: '#10B981' },
-    { icon: '⚙️', label: 'Settings', screen: 'Settings', color: '#F59E0B' },
+    {
+      icon: '👤',
+      label: 'View Profile',
+      sublabel: 'See your full profile card',
+      onPress: () => navigation.navigate('Profile'),
+      color: theme.colors.primary,
+    },
+    {
+      icon: '✏️',
+      label: 'Edit Profile',
+      sublabel: 'Update name, bio, and more',
+      onPress: () => navigation.navigate('EditProfile'),
+      color: '#10B981',
+    },
+    {
+      icon: '⚙️',
+      label: 'Settings',
+      sublabel: 'Theme, account & app info',
+      onPress: () => navigation.navigate('Settings'),
+      color: '#F59E0B',
+    },
   ];
 
   return (
@@ -47,7 +65,7 @@ const HomeScreen = ({ navigation }) => {
           <ThemeToggleSwitch showLabel={false} />
         </View>
 
-        {/* Hero section */}
+        {/* Hero */}
         <View style={s.hero}>
           <View style={s.heroBadge}>
             <Text style={s.heroBadgeText}>✦ Personal Profile App</Text>
@@ -61,7 +79,10 @@ const HomeScreen = ({ navigation }) => {
         {/* Profile card preview */}
         <View style={s.section}>
           <Text style={s.sectionLabel}>YOUR CARD</Text>
-          <ProfileCard compact onEdit={() => navigation.navigate('Profile')} />
+          <ProfileCard
+            compact
+            onEdit={() => navigation.navigate('EditProfile')}
+          />
         </View>
 
         {/* Quick actions */}
@@ -70,27 +91,21 @@ const HomeScreen = ({ navigation }) => {
           <View style={s.actionsGrid}>
             {quickActions.map((action) => (
               <TouchableOpacity
-                key={action.screen}
+                key={action.label}
                 style={[s.actionCard, { borderLeftColor: action.color }]}
-                onPress={() => navigation.navigate(action.screen)}
+                onPress={action.onPress}
                 activeOpacity={0.75}
               >
                 <Text style={s.actionIcon}>{action.icon}</Text>
-                <Text style={s.actionLabel}>{action.label}</Text>
+                <View style={s.actionText}>
+                  <Text style={s.actionLabel}>{action.label}</Text>
+                  <Text style={s.actionSublabel}>{action.sublabel}</Text>
+                </View>
                 <Text style={[s.actionArrow, { color: action.color }]}>→</Text>
               </TouchableOpacity>
             ))}
           </View>
         </View>
-
-        {/* CTA */}
-        <TouchableOpacity
-          style={s.ctaButton}
-          onPress={() => navigation.navigate('Profile')}
-          activeOpacity={0.85}
-        >
-          <Text style={s.ctaText}>View Full Profile  →</Text>
-        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
@@ -102,9 +117,7 @@ const styles = (theme) =>
       flex: 1,
       backgroundColor: theme.colors.background,
     },
-    scroll: {
-      flex: 1,
-    },
+    scroll: { flex: 1 },
     content: {
       paddingHorizontal: theme.spacing.lg,
       paddingBottom: theme.spacing.xxl,
@@ -180,34 +193,21 @@ const styles = (theme) =>
       elevation: 3,
       gap: theme.spacing.md,
     },
-    actionIcon: {
-      fontSize: 20,
-    },
+    actionIcon: { fontSize: 22 },
+    actionText: { flex: 1 },
     actionLabel: {
-      flex: 1,
       fontSize: theme.fontSize.md,
-      fontWeight: theme.fontWeight.medium,
+      fontWeight: theme.fontWeight.semibold,
       color: theme.colors.text,
+    },
+    actionSublabel: {
+      fontSize: theme.fontSize.xs,
+      color: theme.colors.textMuted,
+      marginTop: 2,
     },
     actionArrow: {
       fontSize: theme.fontSize.lg,
       fontWeight: theme.fontWeight.bold,
-    },
-    ctaButton: {
-      backgroundColor: theme.colors.primary,
-      padding: theme.spacing.md + 2,
-      borderRadius: theme.radius.lg,
-      alignItems: 'center',
-      shadowColor: theme.colors.primary,
-      shadowOffset: { width: 0, height: 4 },
-      shadowOpacity: 0.4,
-      shadowRadius: 12,
-      elevation: 6,
-    },
-    ctaText: {
-      color: '#FFFFFF',
-      fontWeight: theme.fontWeight.bold,
-      fontSize: theme.fontSize.lg,
     },
   });
 
